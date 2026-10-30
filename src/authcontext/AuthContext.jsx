@@ -1,186 +1,205 @@
-import {createContext,useContext,useEffect,useState} from "react";
-import axios from "axios"
-const AuthContext=createContext();
 
-const API_Base="http://localhost:8080/api";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import axios from "axios";
 
-export function AuthProvider({children}){
+const AuthContext = createContext(null);
 
-    const [user,setUser]=useState(null);
-    const [accessToken,setAccessToken]=useState(null);
-    const [loading,setLoading]=useState(true);
+const API_BASE = "http://localhost:8080/api";
 
+// Handle common API response shapes consistently.
+function unwrapResponse(responseData) {
+  let result = responseData;
 
-    async function login(email, password) {
-
-  const response = await fetch(
-    `${API_Base}/auth/login`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify({
-        email,
-        password,
-      }),
-    }
-  );
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new Error(
-      data?.error?.message ||
-      data?.message ||
-      "Login failed"
-    );
+  // Unwrap { data: ... } responses.
+  while (
+    result &&
+    typeof result === "object" &&
+    !Array.isArray(result) &&
+    result.data !== undefined
+  ) {
+    result = result.data;
   }
 
-  const session = data.data || data;
+  // Handle { user: ... } responses.
+  if (result?.user && typeof result.user === "object") {
+    return result.user;
+  }
 
-  // Save token
-  // setAccessToken(session.access_token);
-
-  // Get complete user/profile
-  const token = session.access_token;
-
-console.log("ACTUAL ACCESS TOKEN:", token);
-
-setAccessToken(token);
-
-const currentUser = await Me(token);
-
-console.log("FULL CURRENT USER:", currentUser);
-
-setUser(currentUser);
-
-
-  return {
-    ...session,
-    user: currentUser,
-  };
+  return result;
 }
-    async function logout(){
 
-        try{
-            await fetch(`${API_Base}/auth/logout`,
-               {
-                 method:"POST",
-                credentials:"include",
-                headers:accessToken?{
-                    Authorization:`Bearer ${accessToken}`
-                }:{}
-               }
-            );
-        }catch(error){
-            console.error("logout error",error)
-        }finally{
-            setUser(null)
-            setAccessToken(null);
-        }
-    }
+function extractAccessToken(responseData) {
+  return (
+    responseData?.data?.access_token ??
+    responseData?.access_token ??
+    null
+  );
+}
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [accessToken, setAccessToken] = useState(null);
+  const [loading, setLoading] = useState(true);
+
   async function Me(token) {
-
-  console.log("TOKEN SENT TO /me:", token);
-
-  const response = await fetch(
-    `${API_Base}/me`,
-    {
+    const response = await fetch(`${API_BASE}/me`, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${token}`,
       },
       credentials: "include",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data?.error?.message ||
+        data?.message ||
+        "Failed to get current user"
+      );
     }
-  );
 
-  const data = await response.json();
+    const currentUser = unwrapResponse(data);
 
-  console.log("ME RESPONSE:", data);
+    console.log("Normalized current user:", currentUser);
 
-  if (!response.ok) {
-    throw new Error(
-      data?.error?.message ||
-      data?.message ||
-      "Failed to get current user"
-    );
+    return currentUser;
   }
 
-  return data.data || data;
-}
+  async function login(email, password) {
+    const response = await fetch(`${API_BASE}/auth/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({ email, password }),
+    });
 
-    const refreshSession = async () => {
-  try {
-    const response = await axios.post(
-      "http://localhost:8080/api/auth/refresh",
-      {},
-      {
-        withCredentials: true,
-      }
-    );
+    const data = await response.json();
 
-    const token = response.data.access_token;
+    if (!response.ok) {
+      throw new Error(
+        data?.error?.message ||
+        data?.message ||
+        "Login failed"
+      );
+    }
+
+    const token = extractAccessToken(data);
+
+    if (!token) {
+      console.error("Login response:", data);
+      throw new Error("Login succeeded, but no access token was found.");
+    }
 
     setAccessToken(token);
 
-    const meResponse = await axios.get(
-      "http://localhost:8080/api/me",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        withCredentials: true,
-      }
+    const currentUser = await Me(token);
+    setUser(currentUser);
+
+    console.log("User stored in AuthContext:", currentUser);
+
+    return {
+      ...data,
+      user: currentUser,
+    };
+  }
+
+  async function refreshSession() {
+    const response = await axios.post(
+      `${API_BASE}/auth/refresh`,
+      {},
+      { withCredentials: true }
     );
 
-    setUser(meResponse.data);
+    const token = extractAccessToken(response.data);
 
-    return meResponse.data;
-
-  } catch (error) {
-    console.log("Refresh failed:", error);
-
-    setAccessToken(null);
-    setUser(null);
-
-    throw error;
-  }
-};
-useEffect(() => {
-  const initializeAuth = async () => {
-    try {
-      await refreshSession();
-    } finally {
-      setLoading(false);
+    if (!token) {
+      console.error("Refresh response:", response.data);
+      throw new Error("No access token returned from refresh endpoint.");
     }
-  };
 
-  initializeAuth();
-}, []);
+    setAccessToken(token);
 
+    const currentUser = await Me(token);
+    setUser(currentUser);
 
-    const values={
+    return currentUser;
+  }
+
+  async function logout() {
+    try {
+      await fetch(`${API_BASE}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+        headers: accessToken
+          ? { Authorization: `Bearer ${accessToken}` }
+          : {},
+      });
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      setUser(null);
+      setAccessToken(null);
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+
+    async function initializeAuth() {
+      try {
+        await refreshSession();
+      } catch (error) {
+        console.log("Session restoration failed:", error.message);
+        if (active) {
+          setUser(null);
+          setAccessToken(null);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    initializeAuth();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <AuthContext.Provider
+      value={{
         user,
         accessToken,
         loading,
         login,
         logout,
         Me,
-        refreshSession
-    };
-    return(
-
-        <AuthContext.Provider value={values}>
-            {children}
-        </AuthContext.Provider>
-    );
+        refreshSession,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 }
-export function useAuth(){
-    const context= useContext(AuthContext);
-    if(!context){
-        throw new Error("useAuth must be used inside Auth Provider")
-    }
-    return context;
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used inside AuthProvider");
+  }
+
+  return context;
 }

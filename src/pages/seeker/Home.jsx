@@ -1,6 +1,6 @@
 // station//
 import Select from "react-select";
-
+import TotalAvatars from "./trust_provider";
 // import LocationOnIcon from '@mui/icons-material/LocationOn';
 // import { useTheme } from "../../usetheme";
 // import InputLabel from '@mui/material/InputLabel';
@@ -180,15 +180,22 @@ const filterstaton=prodata.filter((item)=>(
         
     )}
     </div>
-    <div style={{textAlign:"center",marginLeft:"40%",position:"absolute",color:"white"}}>
-        <h3>Popular areas</h3>
-    <ClickableChips/>
-    </div>
-    <div style={{marginTop:"150px"}}>
+   
+<div className="popular-areas-section">
+  <h3>Popular areas</h3>
+  <ClickableChips />
+</div>
+
+<div className="total-avatars-section">
+  <TotalAvatars />
+</div>
+
+   
+    <div>
     <SearchRoom/>
         {/* <select>
             {prodata.map((station,index)=>(
-                
+                 
                     <option key={index} value={station.name} placeholder="search station by name">
                         {station.name}
                     </option>

@@ -1416,3 +1416,59 @@
 .Logout_btn:hover {
   background-color: #e53935;
 }
+.Home_Owner{
+    display:flex;
+    height:38px;
+    flex-direction:row;
+    justify-content:space-evenly;
+    gap:600px;
+}
+
+.popular-areas-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 16px;
+  color: #ffffff;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.popular-areas-section h3 {
+  margin: 0 0 16px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.total-avatars-section {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .popular-areas-section {
+    padding: 24px 12px;
+  }
+
+  .popular-areas-section h3 {
+    font-size: 20px;
+  }
+}
+.appointment-icon {
+  width: 60px;
+  height: 60px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #dcfce7;
+  color: #16a34a;
+
+  border-radius: 50%;
+}
+
+.appointment-icon svg {
+  font-size: 32px;
+}

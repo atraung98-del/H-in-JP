@@ -16,6 +16,7 @@ import {
   Person,
   Settings,
   Logout,
+  
 } from "@mui/icons-material";
 
 import { useAuth } from "../../authcontext/AuthContext";
@@ -63,12 +64,12 @@ export default function UserProfileMenu() {
 
     navigate("/");
   };
-
-
-  const fullName =
-    user?.profile?.full_name ||
-      user?.full_name ||
-      "";
+ const fullName =
+  user?.profile?.full_name ||
+  user?.full_name ||
+  user?.name ||
+  user?.profile?.name ||
+  "Guest";
 
 
   return (
@@ -107,7 +108,7 @@ export default function UserProfileMenu() {
             
           }}
         >
-          {user?.profile_name?.full_name?.email|| "Aung Thura"}
+          {fullName}
         </Typography>
           <ArrowDropDownIcon/>
       </IconButton>
@@ -135,14 +136,15 @@ export default function UserProfileMenu() {
   style={{
     display: "block",
     background: "#38acfa",
-    minWidth: "70px",
-    height: "20px",
+    minWidth: "75px",
+    height: "25px",
     textAlign: "center",
     fontSize: "12px",
     color: "white",
-    borderRadius: "20px",
+    borderRadius: "14px",
     marginLeft: "40px",
     lineHeight: "20px",
+    paddingTop:"5px",
   }}
 >
   {loading

@@ -8,18 +8,34 @@ import "../design.css";
 const API = "http://localhost:8080/api";
 const MAX_PHOTOS = 10;
 
+
+
+
 export default function Uploads({ propertyId, accessToken }) {
   const fileInputRef = useRef(null);
 
   const [formData, setFormData] = useState({
+    
+
     title: "",
     property: "",
+    room_type:"",
+    price_amount:"",
+    price_currency:"",
+    price_period:"",
+    max_guest:"",
+    bathroom_type:"",
+    minium_stay_days:"",
+    maximun_stay_days:"",
+    avaliable_from:"",
+    avaliable_until:"",
+    gegnter_preference:"",
     rent: "",
     deposit: "",
     date: "",
     floor: "",
     layout: "",
-    bedcount: "",
+    bed_count: "",
     description: "",
   });
 
@@ -75,15 +91,15 @@ export default function Uploads({ propertyId, accessToken }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // if (!propertyId) {
-    //   alert("Please select a property before creating a room.");
-    //   return;
-    // }
+    if (!propertyId) {
+      alert("Please select a property before creating a room.");
+      return;
+    }
 
-    // if (!accessToken) {
-    //   alert("Please log in again. Your access token is missing.");
-    //   return;
-    // }
+    if (!accessToken) {
+      alert("Please log in again. Your access token is missing.");
+      return;
+    }
 
     setLoading(true);
 

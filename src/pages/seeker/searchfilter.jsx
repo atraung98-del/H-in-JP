@@ -119,7 +119,7 @@ export function SearchRoom() {
     }, []);
 
     if (load) {
-        return <p>Loading rooms...</p>;
+        return <p className="load_room" style={{marginLeft:"40%"}}>Loading rooms...</p>;
     }
 
     if (error) {

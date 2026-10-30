@@ -1,11 +1,11 @@
 import "../design.css";
 import {NavLink} from "react-router-dom";
 import { useAuth } from "../../authcontext/AuthContext";
-import CollectionsBookmarkIcon from '@mui/icons-material/CollectionsBookmark';
-import ChatBubbleIcon from '@mui/icons-material/ChatBubble';
+import FeedOutlinedIcon from '@mui/icons-material/FeedOutlined';
 import UserProfileMenu from "./user_profile";
-
-
+import EditCalendarOutlinedIcon from '@mui/icons-material/EditCalendarOutlined';
+import NotificationsNoneIcon from '@mui/icons-material/NotificationsNone';
+import Tooltip from '@mui/material/Tooltip';
 export default function Nav(){
  
     const {user}=useAuth();
@@ -21,14 +21,17 @@ export default function Nav(){
             <div className="navbar1">
                 <div className="navbar">
                   <nav>
-                        <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/Home">Home</NavLink>{""}
+                        <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/Home"> <span style={{ color: "#e53935",fontWeight:"bold" }}>AT</span>
+                <span style={{ color: "#1565c0",fontWeight:"bold" }}>LandTip</span></NavLink>
+                        <NavLink className={({isActive})=>isActive?"nav-link":"active-link" }  to="/Home">Home</NavLink>{""}
                         <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/Searchfilter">Search filter</NavLink>
                         <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/Saved">Saved</NavLink>
                   </nav>
                 </div>
                 <div className="favmes">
-                    <button style={{fontSize:"10px",fontFamily:"unset"}}><CollectionsBookmarkIcon style={{color:"#39a3fa",outLine:"none"}}/><br></br>Favourite</button>
-                    <button style={{fontSize:"10px",fontFamily:"unset"}}><ChatBubbleIcon style={{color:"#39a3fa",outLine:"none"}}/><br></br>Message</button>
+                      <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/news_info"><Tooltip describeChild title="NewsLetter" arrow><FeedOutlinedIcon/></Tooltip></NavLink>
+                    <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/news_info"><Tooltip describeChild title="Messages" arrow><EditCalendarOutlinedIcon/></Tooltip></NavLink>
+                    <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/news_info"><Tooltip describeChild title="Notification" arrow><NotificationsNoneIcon/></Tooltip></NavLink>
                     <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/" id="be_provider">Be a provider</NavLink>
                     
                     <div style={{marginTop:"15px"}}>

@@ -12,6 +12,9 @@ import TextField from '@mui/material/TextField';
 
 
 
+
+
+
 // loginform//
 function HelperTextMisaligned() {
     const [loginEmail,setLoginEmail]=useState("");
@@ -21,9 +24,15 @@ function HelperTextMisaligned() {
      const [loginLoading,setLoginLoading]=useState(false);
 
      const [loginError,setLoginError]=useState("")
-     const {login}=useAuth();
-     
+     const {login,user}=useAuth();
+     const fullName =
+  user?.profile?.full_name ||
+  user?.full_name ||
+  user?.name ||
+  user?.profile?.name ||
+  "Guest";
      const navigate=useNavigate()
+   
     //  const [setSelected]=useState(localStorage.getItem("userRole")||"")
     //  const [selected,setSelected]=useState("")
     //  const navigate=useNavigate();
@@ -46,7 +55,7 @@ function HelperTextMisaligned() {
     console.log("LOGGED USER:", session.user);
 
     setSuccessModal(true);
-
+     
     setTimeout(() => {
         //  refreshSession(true)
       if (
@@ -61,7 +70,7 @@ function HelperTextMisaligned() {
       } else {
         navigate("/");
       }
-    }, 1500);
+    }, 3000);
 
   } catch (error) {
     console.log(
@@ -83,7 +92,7 @@ function HelperTextMisaligned() {
     setLoginLoading(false);
   }
 
-   
+    
 
 }
   return (
@@ -99,7 +108,7 @@ function HelperTextMisaligned() {
 
             margin: "0 auto"
         }}>
-        <h2 className="login-subtitle">Welcome Back</h2>
+        <h2 className="login-subtitle">Welcome from <span style={{color:"#d52e4a"}}>AT</span><span style={{color:"#3896fa"}}>LandTip</span></h2>
 
             <p className="login-subtitle">
                 Log in to your ATLandTip account
@@ -176,7 +185,7 @@ function HelperTextMisaligned() {
                 ✓
             </div>
 
-            <h2>Welcome back {User}</h2>
+            <h2>Welcome-<span style={{color:"#1565c0"}}>{fullName}</span> </h2>
 
             <p>
                  Welcome to{" "}
