@@ -13,6 +13,9 @@ import Settings from './pages/provider/settings';
 import Signup from './signup'
 import Homepage from './pages/seeker/Home';
 import Noti from './pages/seeker/news_info';
+import Message_news from './pages/seeker/message_news';
+import NewsLetter from './pages/seeker/news_letter';
+import Room_details from './pages/seeker/room_detail';
 function App() {
      
      
@@ -26,7 +29,10 @@ function App() {
                <Route path="/Home" element={<Homepage/>}/>
                <Route path="/searchfilter" element={<Searchfilter/>}/>
                <Route path="/saved" element={<Saved/>}/>
+                <Route path="/message_news" element={<Message_news/>}/>
                <Route path="/news_info" element={<Noti/>}/>
+               <Route path="/news_letter" element={<NewsLetter/>}/>
+               <Route path="/room_detail" element={<Room_details/>}/>
                {/* <Route path="./Signup" element={<Signup/>}/> */}
                <Route path="/provider/Provider" element={<Provider/>}/>
                <Route path="/provider/Provider/allproperties" element={<AllProperties/>}/>

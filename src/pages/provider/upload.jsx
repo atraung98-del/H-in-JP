@@ -1,224 +1,191 @@
-
-import { useEffect, useRef, useState } from "react";
-import axios from "axios";
+import { useState } from "react";
 import ProviderNav from "./Dashboard";
-import BackupIcon from "@mui/icons-material/Backup";
-import "../design.css";
-
-const API = "http://localhost:8080/api";
-const MAX_PHOTOS = 10;
-
-
-
-
-export default function Uploads({ propertyId, accessToken }) {
-  const fileInputRef = useRef(null);
-
-  const [formData, setFormData] = useState({
-    
-
-    title: "",
-    property: "",
-    room_type:"",
-    price_amount:"",
-    price_currency:"",
-    price_period:"",
-    max_guest:"",
-    bathroom_type:"",
-    minium_stay_days:"",
-    maximun_stay_days:"",
-    avaliable_from:"",
-    avaliable_until:"",
-    gegnter_preference:"",
-    rent: "",
-    deposit: "",
-    date: "",
-    floor: "",
-    layout: "",
-    bed_count: "",
-    description: "",
+import { createProperty } from "../../lib/api";
+import { useAuth } from "../../authcontext/AuthContext";
+import {v4 as uuidv4} from "uuid"
+export default function Uploads(){
+  const [formData,setFormdata]=useState({
+            property_id:uuidv4(),
+            country:"",
+            city:"",
+            title: "",
+            property_type: "",
+            rent: "",
+            deposit: "",
+            price_amount:"",
+            avaliable_from_date: "",
+            avaliable_until_date:"",
+            floor: "",
+            layout: "",
+            bedcount: "",
+            guest:"",
+            gender:"",
+            description: "",
   });
 
-  const [images, setImages] = useState([]);
-  const [previewUrls, setPreviewUrls] = useState([]);
-  const [loading, setLoading] = useState(false);
 
-  // Effect 1: Create and clean up photo preview URLs.
-  useEffect(() => {
-    const urls = images.map((file) => URL.createObjectURL(file));
-    setPreviewUrls(urls);
+  const [loading,setLoading]=useState(false)
 
-    return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
-    };
-  }, [images]);
+  const [error,setError]=useState('')
 
-  const handleChange = (e) => {
+  const [success,setSuccess]=useState('')
+
+
+  const [properties,setProperties]=useState([])
+  const {accessToken}=useAuth();
+  const handleChange=(e)=>{
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
 
-  const handleFileChange = (e) => {
-    const selected = Array.from(e.target.files || []);
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-
-    const validFiles = selected.filter((file) => {
-      if (!allowedTypes.includes(file.type)) {
-        alert(`${file.name}: Please select a JPEG, PNG, or WebP image.`);
-        return false;
-      }
-      return true;
-    });
-
-    setImages((prev) => {
-      const combined = [...prev, ...validFiles];
-
-      if (combined.length > MAX_PHOTOS) {
-        alert(`You can upload a maximum of ${MAX_PHOTOS} photos.`);
-      }
-
-      return combined.slice(0, MAX_PHOTOS);
-    });
-
-    // Allows selecting the same file again later.
-    e.target.value = "";
-  };
-
-  const deletePhoto = (index) => {
-    setImages((prev) => prev.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = async (e) => {
+    setFormdata((prevData) => ({
+        ...prevData,
+        [name]: value
+    }));
+  }
+  
+const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!propertyId) {
-      alert("Please select a property before creating a room.");
-      return;
-    }
-
-    if (!accessToken) {
-      alert("Please log in again. Your access token is missing.");
-      return;
-    }
-
+  
     setLoading(true);
-
+    setError("");
+    setSuccess("");
+    // test console.table file and then must be delete exctly//
+    console.table({
+            property_id:uuidv4(),
+            country:(formData.country),
+            township:(formData.township.trim()),
+            city:(formData.city)||String,
+            title: (formData.title)||String,
+            property_type:(formData.property_type)||String,
+            rent: Number(formData.rent),
+            deposit: Number(formData.deposit)|| undefined,
+            floor: Number(formData.floor),
+            bedcount: Number(formData.bedcount),
+            price_amount:Number(formData.price_amount),
+            avaliable_from_date: new Date(formData.avaliable_from_date).toISOString(),
+            avaliable_until_date:new Date(formData.avaliable_until_date).toISOString(),
+            
+            layout:String(formData.layout),
+            
+            guest:Number(formData.guest),
+            gender:String(formData.gender),
+            description: (formData.description)||undefined,
+});
+// test console.table file and then must be delete exctly//
     try {
-      // Step 1: Create the room under the selected property.
-      const roomResponse = await axios.post(
-        `${API}/properties/${propertyId}/rooms`,
-        {
-          title: formData.title,
-          property_type: formData.property,
-          price: Number(formData.rent),
-          deposit: Number(formData.deposit),
-          available_from: formData.date,
-          floor: Number(formData.floor),
-          layout: formData.layout,
-          description: formData.description,
-          bed_count: Number(formData.bedcount),
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
-          withCredentials: true,
-        }
-      );
+        // Prepare data for backend
+        const propertyData = {
+            ...formData,
+            property_id:uuidv4(),
+            country:(formData.country),
+            township:(formData.township),
+            city:(formData.city)||String,
+            title: (formData.title)||String,
+            property_type:(formData.property_type)||String,
+            rent: Number(formData.rent),
+            deposit: Number(formData.deposit)|| undefined,
+            floor: Number(formData.floor),
+            bedcount: Number(formData.bedcount),
+            price_amount:Number(formData.price_amount),
+            avaliable_from_date: Date(formData.avaliable_from_date),
+            avaliable_until_date:Date(formData.avaliable_until_date),
+            
+            layout:String(formData.layout),
+            
+            guest:Number(formData.guest),
+            gender:String(formData.gender),
+            description: (formData.description)||undefined,
+        };
 
-      // Adapt this extraction if your API returns a different JSON shape.
-      const room =
-        roomResponse.data?.data?.room ??
-        roomResponse.data?.data ??
-        roomResponse.data?.room ??
-        roomResponse.data;
+        // Send data to backend API
+        const result = await createProperty(propertyData,accessToken);
 
-      const roomId = room?.id;
+        console.log("Created property:", formData);
 
-      if (!roomId) {
-        throw new Error(
-          "Room created, but no room ID was found in the API response."
-        );
-      }
+        // Update local UI after successful API request
+        const newProperty = result.property || result.data || result;
 
-      // Step 2: Upload photos against the newly created room ID.
-      const uploadResults = await Promise.allSettled(
-        images.map((file) => {
-          const data = new FormData();
-          data.append("photo", file);
+        setProperties((prevData) => [
+            ...prevData,
+            newProperty
+        ]);
 
-          return axios.post(
-            `${API}/rooms/${roomId}/photos`,
-            data,
-            {
-              headers: {
-                Authorization: `Bearer ${accessToken}`,
-              },
-              withCredentials: true,
-            }
-          );
-        })
-      );
+        setSuccess("Property uploaded successfully!");
 
-      const successful = uploadResults.filter(
-        (result) => result.status === "fulfilled"
-      ).length;
+        // Clear form
+        setFormdata({
+                property_id:uuidv4(),
+                country:formData.country,
+                township:formData.township,
+                city:formData.city,
+                title:formData.title,
+                property_type: formData.proprty_type,
+                rent:formData.rent,
+                deposit:formData.deposit,
+                price_amount:formData.price_amount,
+                avaliable_from_date:formData.avaliable_from_date,
+                avaliable_until_date:formData.avaliable_until_date,
+                floor:formData.floor,
+                layout:formData.layout,
+                bedcount:formData.bedcount,
+                guest:formData.guest,
+                gender:formData.gender,
+                description:formData.description,
+        });
 
-      const failed = uploadResults.length - successful;
+    } catch (err) {
+        console.error("Upload error:", err);
+        setError(err.message || "Something went wrong!");
 
-      if (failed > 0) {
-        console.error(
-          "Some photos failed:",
-          uploadResults.filter((result) => result.status === "rejected")
-        );
-
-        alert(
-          `Room created successfully. ${successful} photo(s) uploaded; ${failed} photo(s) failed.`
-        );
-      } else {
-        alert(
-          `Room created successfully! ${successful} photo(s) uploaded.`
-        );
-      }
-
-      console.log("Created room:", room);
-      console.log("Photo upload results:", uploadResults);
-
-      // Reset the form after room creation.
-      setFormData({
-        title: "",
-        property: "",
-        rent: "",
-        deposit: "",
-        date: "",
-        floor: "",
-        layout: "",
-        bedcount: "",
-        description: "",
-      });
-      setImages([]);
-    } catch (error) {
-      console.error(
-        "Room creation/upload error:",
-        error.response?.data || error
-      );
-
-      alert(
-        error.response?.data?.error?.message ||
-        error.response?.data?.message ||
-        error.message ||
-        "Unable to create the room."
-      );
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
+};
 
-  return (
-    <div className="navigate">
+    // setProperties((prevData)=>[
+    //   ...prevData,{
+    //     ...formData,id:Date.now()
+    //   }
+    // ])
+    // console.log(formData
+    // )
+  
+  return<>
+  
+      <div className="navigate">
       <ProviderNav />
-
+      
       <form className="Property-form" onSubmit={handleSubmit}>
+       <div className="form-group">
+          <label>Country</label>
+          <input 
+            type="text"
+            name="country"
+            value={formData.country}
+            onChange={handleChange}
+            placeholder="JP"
+            required
+          />
+          </div>
+          <div className="form-group">
+          <label>Township(県)</label>
+          <input 
+            type="text"
+            name="township"
+            value={formData.township}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="form-group">
+          <label>City's name</label>
+          <input 
+            type="text"
+            name="city"
+            value={formData.city}
+            onChange={handleChange}
+            required
+          />
+        </div>
         <div className="form-group">
           <label>Room Title</label>
           <input
@@ -232,17 +199,19 @@ export default function Uploads({ propertyId, accessToken }) {
         <div className="form-group">
           <label>Property Type</label>
           <select
-            name="property"
-            value={formData.property}
+            name="property_type"
+            value={formData.property_type}
             onChange={handleChange}
             required
           >
             <option value="">Select property type</option>
-            <option value="Apartment">Apartment</option>
-            <option value="One room">One room</option>
-            <option value="Share house">Share house</option>
+            {["house","apartment","condo","dorm","or other"].map((property_type)=>(
+              <option key={property_type} value={property_type} onChange={handleChange} required>
+                {property_type}
+              </option>
+            ))}
           </select>
-        </div>
+        </div>  
 
         <div className="form-group">
           <label>Monthly Rent (¥)</label>
@@ -267,18 +236,37 @@ export default function Uploads({ propertyId, accessToken }) {
             required
           />
         </div>
-
-        <div className="form-group">
-          <label>Available From</label>
+         <div className="form-group">
+          <label>Price Amount</label>
           <input
-            type="date"
-            name="date"
-            value={formData.date}
+            type="number"
+            name="price_amount"
+            min="0"
+            value={formData.price_amount}
             onChange={handleChange}
             required
           />
         </div>
-
+        <div className="form-group">
+          <label>Available From</label>
+          <input
+            type="date"
+            name="avaliable_from_date"
+            value={formData.avaliable_from_date}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="form-group">
+          <label>Available until</label>
+          <input
+            type="date"
+            name="avaliable_until_date"
+            value={formData.avaliable_until_date}
+            onChange={handleChange}
+            required
+          />
+        </div>
         <div className="form-group">
           <label>Floor</label>
           <select
@@ -295,7 +283,17 @@ export default function Uploads({ propertyId, accessToken }) {
             ))}
           </select>
         </div>
-
+         <div className="form-group">
+          <label>Max Guest</label>
+          <input 
+            type="number"
+            name="guest"
+            min="1"
+            value={formData.guest}
+            onChange={handleChange}
+            required
+          />
+        </div>
         <div className="form-group">
           <label>Layout</label>
           <select
@@ -305,9 +303,9 @@ export default function Uploads({ propertyId, accessToken }) {
             required
           >
             <option value="">Select layout</option>
-            <option value="1K">1K</option>
-            <option value="2K">2K</option>
-            <option value="3K">3K</option>
+            {["1Ldk","2Ldk","3Ldk"].map((layout)=>(
+              <option key={layout} value={layout} onChange={handleChange}>{layout} </option>
+            ))}
           </select>
         </div>
 
@@ -322,7 +320,21 @@ export default function Uploads({ propertyId, accessToken }) {
             required
           />
         </div>
-
+        <div className="form-group">
+          <label>Gender</label>
+          <select
+            name="gender"
+            value={formData.gender}
+            onChange={handleChange}
+            required
+          >
+            <option value="">Select gender</option>
+            {["Male","Female","Any"].map((gender)=>(
+              <option key={gender} value={gender} onChange={handleChange} 
+              required >{gender}</option>
+            ))}
+          </select>
+        </div>
         <div className="form-group full-width">
           <label>Description</label>
           <textarea
@@ -335,79 +347,20 @@ export default function Uploads({ propertyId, accessToken }) {
           />
         </div>
 
-        <div className="uploadPhoto">
-          <h3>Upload Room Photos</h3>
+        <button type="submit" disabled={loading}>
+    {loading ? "Uploading..." : "Post Property"}
+</button>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            hidden
-            onChange={handleFileChange}
-          />
+{error && <p className="error">{error}</p>}
 
-          <div className="imageSession">
-            <BackupIcon
-              style={{ fontSize: 50, color: "#e32a71" }}
-            />
-            <p>Choose photos of your room</p>
-            <button
-              type="button"
-              className="uploadBtn"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={loading}
-            >
-              Browse Files
-            </button>
-            <p>{images.length}/{MAX_PHOTOS} photos selected</p>
-          </div>
-
-          <div className="photo-grid">
-            {previewUrls.map((url, index) => (
-              <div className="photo-item" key={`${url}-${index}`}>
-                <img
-                  src={url}
-                  alt={`Room preview ${index + 1}`}
-                  width="120"
-                  height="90"
-                  style={{
-                    objectFit: "cover",
-                    borderRadius: 8,
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => deletePhoto(index)}
-                  disabled={loading}
-                  aria-label={`Remove photo ${index + 1}`}
-                >
-                  ×
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="submit">
+{success && <p className="success">{success}</p>}
+          {/* <input type="submit"/>  */}
+        {/* <div className="submit">
           <button
             type="button"
             className="cancle"
-            onClick={() => {
-              setFormData({
-                title: "",
-                property: "",
-                rent: "",
-                deposit: "",
-                date: "",
-                floor: "",
-                layout: "",
-                bedcount: "",
-                description: "",
-              });
-              setImages([]);
-            }}
-            disabled={loading}
+            onSubmit={handleSubmit}
+            
           >
             Cancel
           </button>
@@ -415,12 +368,26 @@ export default function Uploads({ propertyId, accessToken }) {
           <button
             type="submit"
             className="submit1"
-            disabled={loading}
+            onSubmit={handleSubmit}
           >
-            {loading ? "Posting..." : "Post Room"}
+            Post
           </button>
-        </div>
+        </div> */}
+      
       </form>
+      
+   {properties.map((item,index) => (
+    <div key={item.id} value={index}>
+        <h3>{item.title}</h3>
+        <p>{item.property}</p>
+        <p>Rent: ¥{item.rent}</p>
+        <p>Deposit: ¥{item.deposit}</p>
+        <p>Layout: {item.layout}</p>
+        <p>Floor: {item.floor}</p>
+        <p>Bed count:{item.bedcount}</p>
     </div>
-  );
+))}
+</div>
+    
+  </>
 }

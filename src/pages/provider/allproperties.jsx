@@ -52,6 +52,7 @@ export default function AllProperties(){
                             ))}
                        </div>
              </div>
+            
                         </div>
         </div>
     )

@@ -1,6 +1,5 @@
 import "../design.css"
 import ProviderNav from "./Dashboard"
-import UserProfileMenu from "../seeker/user_profile"
 export default function Provider(){
     return(
 
@@ -14,9 +13,9 @@ export default function Provider(){
                         <h3>Provider Dashboard
                         
                      </h3>
-                     <div style={{paddingTop:"10px"}}>
+                     {/* <div style={{paddingTop:"10px"}}>
                          <UserProfileMenu/>
-                     </div>
+                     </div> */}
                     
                      </div>
                      

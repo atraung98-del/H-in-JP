@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+
 import {
   Avatar,
   IconButton,
@@ -20,6 +21,7 @@ import {
 } from "@mui/icons-material";
 
 import { useAuth } from "../../authcontext/AuthContext";
+
 
 export default function UserProfileMenu() {
 
@@ -168,7 +170,7 @@ export default function UserProfileMenu() {
 
 
         <Divider />
-
+        
 
         <MenuItem onClick={handleLogout}>
 

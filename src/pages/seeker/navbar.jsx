@@ -21,16 +21,16 @@ export default function Nav(){
             <div className="navbar1">
                 <div className="navbar">
                   <nav>
-                        <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/Home"> <span style={{ color: "#e53935",fontWeight:"bold" }}>AT</span>
-                <span style={{ color: "#1565c0",fontWeight:"bold" }}>LandTip</span></NavLink>
+                        <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/Home"> <span style={{ color: "#e53935",fontWeight:"bold" }}>HO</span>
+                <span style={{ color: "#1565c0",fontWeight:"bold" }}>MORA</span></NavLink>
                         <NavLink className={({isActive})=>isActive?"nav-link":"active-link" }  to="/Home">Home</NavLink>{""}
                         <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/Searchfilter">Search filter</NavLink>
                         <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/Saved">Saved</NavLink>
                   </nav>
                 </div>
                 <div className="favmes">
-                      <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/news_info"><Tooltip describeChild title="NewsLetter" arrow><FeedOutlinedIcon/></Tooltip></NavLink>
-                    <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/news_info"><Tooltip describeChild title="Messages" arrow><EditCalendarOutlinedIcon/></Tooltip></NavLink>
+                      <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/news_letter"><Tooltip describeChild title="NewsLetter" arrow><FeedOutlinedIcon/></Tooltip></NavLink>
+                    <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/message_news"><Tooltip describeChild title="Messages" arrow><EditCalendarOutlinedIcon/></Tooltip></NavLink>
                     <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/news_info"><Tooltip describeChild title="Notification" arrow><NotificationsNoneIcon/></Tooltip></NavLink>
                     <NavLink className={({isActive})=>isActive?"nav-link":"active-link"} to="/" id="be_provider">Be a provider</NavLink>
                     

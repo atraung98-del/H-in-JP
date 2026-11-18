@@ -347,7 +347,7 @@ export default function Signup(){
         <div className="background-content">
 
         <div className="brand-logo">
-            AT<span>LandTip</span>
+            HO<span>MORA</span>
         </div>
 
         <h1 style={{color:"white"}}>

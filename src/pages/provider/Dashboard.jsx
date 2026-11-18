@@ -2,6 +2,7 @@ import "../design.css"
 import { NavLink } from "react-router";
 import { useAuth } from "../../authcontext/AuthContext";
 import { useNavigate } from "react-router";
+import UserProfileMenu from "../seeker/user_profile";
 import LogoutIcon from '@mui/icons-material/Logout';
 
 export default function ProviderNav(){
@@ -25,7 +26,9 @@ export default function ProviderNav(){
 
             <div className="Provdash">
                 <nav>
-                     
+                     <div style={{paddingTop:"10px",paddingLeft:"10px",backgroundColor:"none"}}>
+                                              <UserProfileMenu/>
+                                          </div>
                      <NavLink className={({isActive})=>isActive?"nav-link":"active-link"}className="prov" to="/provider/Provider/">Provider Dashboard</NavLink>{""}
                      <NavLink className={({isActive})=>isActive?"nav-link":"active-link"}className="prov" to="/provider/Provider/AllProperties">All Properties</NavLink>
                      <NavLink className={({isActive})=>isActive?"nav-link":"active-link"}className="prov" to="/provider/Provider/Uploads">Upload</NavLink>

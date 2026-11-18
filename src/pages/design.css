@@ -168,7 +168,12 @@
     
     gap:8px;
     height:500px;
-    background-color:rgb(34, 33, 33);
+   
+}
+.upload_session{
+    display:flex;
+    flex-direction:row;
+    gap:10px;
 }
 .form-group{
     display:flex;

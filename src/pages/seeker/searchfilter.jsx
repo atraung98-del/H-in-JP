@@ -8,6 +8,7 @@ import {useState,useEffect} from "react";
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import Stack from '@mui/material/Stack';
 import Chip from '@mui/material/Chip';
+import { useNavigate } from "react-router";
 // image resolve//
 const API_ORIGIN = "http://localhost:8080";
 
@@ -62,6 +63,7 @@ export function SearchRoom() {
     const [load, setLoad] = useState(true);
     const [error, setError] = useState("");
     const [SelectHome,setSelectHome]=useState(null);
+    // const navigate=useNavigate()
     useEffect(() => {
         async function roomData() {
             try {
@@ -119,7 +121,7 @@ export function SearchRoom() {
     }, []);
 
     if (load) {
-        return <p className="load_room" style={{marginLeft:"40%"}}>Loading rooms...</p>;
+        return <p className="load_room" style={{marginLeft:"45%"}}>Loading rooms...</p>;
     }
 
     if (error) {
@@ -127,32 +129,25 @@ export function SearchRoom() {
     }
 
     return (
+       
+                
        <div className="room-list">
 
+    
+    {/* no_selectroom */}
+                {!SelectHome && (
+  <>
     <div className="room-list-header">
-        <h3>
-            Avaliable rooms
-        </h3>
-
-        <span>
-            {RoomData.length} rooms
-        </span>
+      <h3>Available rooms</h3>
+      <span>{RoomData.length} rooms</span>
     </div>
 
-
     {RoomData.length === 0 ? (
-
-        <div className="no-rooms">
-            <p className="np-rooms">hi</p>
-        </div>
-
+      <div className="no-rooms">No rooms available</div>
     ) : (
-
-        <div className="room-grid">
-            
-            {RoomData.map((room) => (
-
-                <div
+      <div className="room-grid">
+        {RoomData.map((room) => (
+          <div
                     className="room-card"
                     key={room.id}
                     onClick={(e) => {
@@ -272,14 +267,17 @@ export function SearchRoom() {
                     </div>
 
                 </div>
-
-            ))}
-
-        </div>
-
+        ))}
+      </div>
     )}
+  </>
+)}
+    {/* no_selectroom */}
+    
     {/* I code this for room data details viewing code. */}
+    
     {SelectHome && (
+        
         <div className="home-detail">
           <button onClick={() => setSelectHome(null)}>
             ← Back to homes
@@ -342,6 +340,7 @@ export function SearchRoom() {
 )}
  {/* I code this for room data details viewing code. */}
 </div>
+
     );
 }
 // ///
