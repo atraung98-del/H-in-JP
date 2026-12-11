@@ -47,6 +47,9 @@ export default function ClickableChips() {
         </Box>
       </Modal>
       <Chip icon={<LocationOnIcon style={{fontSize:"20px",color:"white"}}/>} variant='outline' label="Matsumoto" onClick={handleOpen} style={{border:"1px solid white",color:"white"}}/>
+      <Chip icon={<LocationOnIcon style={{fontSize:"20px",color:"white"}}/>} variant='outline' label="Nagano" onClick={handleOpen} style={{border:"1px solid white",color:"white"}}/>
+      <Chip icon={<LocationOnIcon style={{fontSize:"20px",color:"white"}}/>} variant='outline' label="Saitama" onClick={handleOpen} style={{border:"1px solid white",color:"white"}}/>
+      <Chip icon={<LocationOnIcon style={{fontSize:"20px",color:"white"}}/>} variant='outline' label="Shinjuku" onClick={handleOpen} style={{border:"1px solid white",color:"white"}}/>
     
     </Stack>
   );

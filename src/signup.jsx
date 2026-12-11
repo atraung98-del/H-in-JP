@@ -108,10 +108,10 @@ function HelperTextMisaligned() {
 
             margin: "0 auto"
         }}>
-        <h2 className="login-subtitle">Welcome from <span style={{color:"#d52e4a"}}>AT</span><span style={{color:"#3896fa"}}>LandTip</span></h2>
+        <h2 className="login-subtitle">Welcome from <span style={{color:"#d52e4a"}}>HO</span><span style={{color:"#3896fa"}}>MORA</span></h2>
 
             <p className="login-subtitle">
-                Log in to your ATLandTip account
+                Log in to your HOMORA account
             </p>
 
         <form className="login-form form-motion" onSubmit={Login}>
@@ -190,8 +190,8 @@ function HelperTextMisaligned() {
             <p>
                  Welcome to{" "}
                 <span style={{ fontWeight: "700" }}>
-                <span style={{ color: "#e53935" }}>AT</span>
-                <span style={{ color: "#1565c0" }}>LandTip</span>
+                <span style={{ color: "#e53935" }}>HO</span>
+                <span style={{ color: "#1565c0" }}>MORA</span>
                 </span>{" "}
                         🎉
             </p>

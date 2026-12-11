@@ -1,8 +1,11 @@
 import { useState } from "react";
 import ProviderNav from "./Dashboard";
-import { createProperty } from "../../lib/api";
+import { createProperty, createRoom } from "../../lib/api";
 import { useAuth } from "../../authcontext/AuthContext";
 import {v4 as uuidv4} from "uuid"
+import { useParams } from "react-router";
+
+
 export default function Uploads(){
   const [formData,setFormdata]=useState({
             property_id:uuidv4(),
@@ -33,6 +36,8 @@ export default function Uploads(){
 
   const [properties,setProperties]=useState([])
   const {accessToken}=useAuth();
+  const {propertyId}=useParams();
+  
   const handleChange=(e)=>{
     const { name, value } = e.target;
 
@@ -48,11 +53,13 @@ const handleSubmit = async (e) => {
     setLoading(true);
     setError("");
     setSuccess("");
+    
     // test console.table file and then must be delete exctly//
     console.table({
             property_id:uuidv4(),
             country:(formData.country),
             township:(formData.township.trim()),
+            address_line:(formData.address_line.trim()),
             city:(formData.city)||String,
             title: (formData.title)||String,
             property_type:(formData.property_type)||String,
@@ -78,6 +85,7 @@ const handleSubmit = async (e) => {
             property_id:uuidv4(),
             country:(formData.country),
             township:(formData.township),
+            address_line:(formData.address_line),
             city:(formData.city)||String,
             title: (formData.title)||String,
             property_type:(formData.property_type)||String,
@@ -100,6 +108,9 @@ const handleSubmit = async (e) => {
         const result = await createProperty(propertyData,accessToken);
 
         console.log("Created property:", formData);
+        const propertyId=propertyData.property_id;
+        console.log("PropertyId",propertyId)
+        
 
         // Update local UI after successful API request
         const newProperty = result.property || result.data || result;
@@ -114,8 +125,10 @@ const handleSubmit = async (e) => {
         // Clear form
         setFormdata({
                 property_id:uuidv4(),
+                
                 country:formData.country,
                 township:formData.township,
+                address_line:formData.address_line,
                 city:formData.city,
                 title:formData.title,
                 property_type: formData.proprty_type,
@@ -131,7 +144,7 @@ const handleSubmit = async (e) => {
                 gender:formData.gender,
                 description:formData.description,
         });
-
+          
     } catch (err) {
         console.error("Upload error:", err);
         setError(err.message || "Something went wrong!");
@@ -139,7 +152,47 @@ const handleSubmit = async (e) => {
     } finally {
         setLoading(false);
     }
+    
+// room create//
+    try{
+    
+      const room= {
+        ...formData,
+            propertyId:createProperty.property.id,
+            country:(formData.country),
+            township:(formData.township),
+            city:(formData.city?? ""),
+            title: (formData.title ?? ""),
+            property_type:(formData.property_type ?? ""),
+            rent: Number(formData.rent),
+            deposit: Number(formData.deposit)|| undefined,
+            floor: Number(formData.floor),
+            bedcount: Number(formData.bedcount),
+            price_amount:Number(formData.price_amount),
+            avaliable_from_date: formData.avaliable_from_date,
+            avaliable_until_date:formData.avaliable_until_date,
+            
+            layout:String(formData.layout),
+            
+            guest:Number(formData.guest),
+            gender:String(formData.gender),
+            description: (formData.description)||undefined,
+      }
+      if(!propertyId){
+        throw new Error("Property id is missing")
+      }
+      
+      const Rooms=await createRoom(room.propertyId,room,accessToken);
+
+      console.log("create room",Rooms)
+    }catch(err){
+      console.error(err.message)
+    }finally{
+      setLoading(false)
+    }
 };
+
+// room create//
 
     // setProperties((prevData)=>[
     //   ...prevData,{
@@ -154,7 +207,7 @@ const handleSubmit = async (e) => {
       <div className="navigate">
       <ProviderNav />
       
-      <form className="Property-form" onSubmit={handleSubmit}>
+      <form className="Property-form" onSubmit={handleSubmit} style={{marginLeft:"180px"}}>
        <div className="form-group">
           <label>Country</label>
           <input 
@@ -172,6 +225,16 @@ const handleSubmit = async (e) => {
             type="text"
             name="township"
             value={formData.township}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="form-group">
+          <label>Address_line(JR line)</label>
+          <input 
+            type="text"
+            name="address_line"
+            value={formData.address_line}
             onChange={handleChange}
             required
           />

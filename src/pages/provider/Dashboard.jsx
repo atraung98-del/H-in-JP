@@ -24,7 +24,7 @@ export default function ProviderNav(){
 
         <div>
 
-            <div className="Provdash">
+            <div className="Provdash" style={{position:"fixed"}}>
                 <nav>
                      <div style={{paddingTop:"10px",paddingLeft:"10px",backgroundColor:"none"}}>
                                               <UserProfileMenu/>
